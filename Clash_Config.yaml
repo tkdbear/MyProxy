@@ -18,6 +18,40 @@ sniffer:
     QUIC:
       ports: [443, 8443]
 
+dns:
+  enable: true
+  ipv6: false
+  listen: 127.0.0.1:7874
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.0/15
+  use-hosts: true
+  use-system-hosts: false
+  default-nameserver:
+    - 119.29.29.29
+    - 223.5.5.5
+  proxy-server-nameserver:
+    - 119.29.29.29
+    - 223.5.5.5
+  nameserver:
+    - tls://119.29.29.29
+    - tls://223.5.5.5
+    - https://dns.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.toshiba-asdf.com"
+    - "+.micron-asdf.com"
+    - "localhost.ptlogin2.qq.com"
+    - "+.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "xbox.*.microsoft.com"
+    - "+.xboxlive.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "ntp.*.com"
+
 # 节点订阅源（隐私订阅链接由本地 Merge / OEC 注入，此公开文件仅保留本地缓存路径）
 proxy-providers:
   WestData:
