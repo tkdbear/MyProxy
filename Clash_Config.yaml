@@ -1,0 +1,307 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+# 节点订阅源（隐私订阅链接由本地 Merge / OEC 注入，此公开文件仅保留本地缓存路径）
+proxy-providers:
+  WestData:
+    type: file
+    path: ./providers/westdata.yaml
+    health-check:
+      enable: true
+      url: https://www.google.com/generate_204
+      interval: 300
+
+proxy-groups:
+  - name: 🚀 全球加速
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇭🇰 香港节点
+      - 🇺🇸 美国节点
+      - 🇰🇷 韩国节点
+      - 🌐 其他国家
+      - ⚖️ 负载均衡
+      - DIRECT
+
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🚀 全球加速
+      - DIRECT
+
+  - name: 🌍 国际媒体
+    type: select
+    proxies:
+      - 🚀 全球加速
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 新加坡节点
+      - 🇺🇸 美国节点
+      - 🌐 其他国家
+      - DIRECT
+
+  - name: 📺 哔哩哔哩
+    type: select
+    proxies:
+      - DIRECT
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+
+  - name: 🤖 人工智能
+    type: select
+    proxies:
+      - 🇹🇼 台湾节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 新加坡节点
+      - 🇺🇸 美国节点
+      - 🌐 其他国家
+      - DIRECT
+
+  - name: 🎮 Steam
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 全球加速
+      - 🌐 其他国家
+
+  - name: 🍎 苹果服务
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 全球加速
+      - 🌐 其他国家
+
+  - name: 🎯 国内直连
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 全球加速
+
+  - name: ♻️ 自动选择
+    type: url-test
+    use:
+      - WestData
+    exclude-filter: "(?i)(Traffic:|Expire:|剩余|到期|套餐|官网)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: ⚖️ 负载均衡
+    type: load-balance
+    strategy: round-robin
+    use:
+      - WestData
+    exclude-filter: "(?i)(Traffic:|Expire:|剩余|到期|套餐|官网)"
+    url: https://www.google.com/generate_204
+    interval: 300
+
+  - name: 🇭🇰 香港节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(港|HK|Hong Kong|HongKong)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🇯🇵 日本节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🇺🇸 美国节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🇹🇼 台湾节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(台|新北|彰化|TW|Taiwan)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🇸🇬 新加坡节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(新|新加坡|狮城|獅城|SG|Singapore)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🇰🇷 韩国节点
+    type: url-test
+    use:
+      - WestData
+    filter: "(?i)(韩|韓|韩国|首尔|KR|Korea)"
+    url: https://www.google.com/generate_204
+    interval: 300
+    tolerance: 50
+
+  - name: 🌐 其他国家
+    type: select
+    use:
+      - WestData
+    exclude-filter: "(?i)(港|HK|Hong|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|台|新北|彰化|TW|Taiwan|新|新加坡|狮城|獅城|SG|Singapore|韩|韓|韩国|首尔|KR|Korea|Traffic:|Expire:|剩余|到期|套餐|官网)"
+
+rule-providers:
+  Lan:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Lan/Lan.list
+    path: ./ruleset/Lan.list
+    interval: 86400
+  OpenAI:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OpenAI/OpenAI.list
+    path: ./ruleset/OpenAI.list
+    interval: 86400
+  Claude:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Claude/Claude.list
+    path: ./ruleset/Claude.list
+    interval: 86400
+  Gemini:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Gemini/Gemini.list
+    path: ./ruleset/Gemini.list
+    interval: 86400
+  Apple:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Apple/Apple.list
+    path: ./ruleset/Apple.list
+    interval: 86400
+  BiliBili:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/BiliBili/BiliBili.list
+    path: ./ruleset/BiliBili.list
+    interval: 86400
+  GlobalMedia:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/GlobalMedia/GlobalMedia.list
+    path: ./ruleset/GlobalMedia.list
+    interval: 86400
+  SteamCN:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/SteamCN/SteamCN.list
+    path: ./ruleset/SteamCN.list
+    interval: 86400
+  Steam:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Steam/Steam.list
+    path: ./ruleset/Steam.list
+    interval: 86400
+  Global:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Global/Global.list
+    path: ./ruleset/Global.list
+    interval: 86400
+  Direct:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Direct/Direct.list
+    path: ./ruleset/Direct.list
+    interval: 86400
+  ChinaMax:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/ChinaMax/ChinaMax.list
+    path: ./ruleset/ChinaMax.list
+    interval: 86400
+
+rules:
+  # 1. 局域网与机场中转域名直连
+  - RULE-SET,Lan,DIRECT
+  - DOMAIN-SUFFIX,toshiba-asdf.com,DIRECT
+  - DOMAIN-SUFFIX,micron-asdf.com,DIRECT
+
+  # 2. 自定义域名分流
+  - DOMAIN-SUFFIX,agoda.com,🚀 全球加速
+  - DOMAIN-SUFFIX,z-trip.cn,🎯 国内直连
+
+  # 3. AI 专属分流
+  - RULE-SET,OpenAI,🤖 人工智能
+  - RULE-SET,Claude,🤖 人工智能
+  - RULE-SET,Gemini,🤖 人工智能
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,🤖 人工智能
+  - DOMAIN-SUFFIX,geminiweb-pa.googleapis.com,🤖 人工智能
+  - DOMAIN-SUFFIX,antigravity.google.com,🤖 人工智能
+  - DOMAIN-SUFFIX,antigravity.google,🤖 人工智能
+  - DOMAIN-SUFFIX,antigravity-pa.googleapis.com,🤖 人工智能
+  - DOMAIN,aistudio.google.com,🤖 人工智能
+  - DOMAIN,notebooklm.google.com,🤖 人工智能
+  - DOMAIN,api.githubcopilot.com,🤖 人工智能
+  - DOMAIN,copilot-proxy.githubusercontent.com,🤖 人工智能
+  - DOMAIN,api.groq.com,🤖 人工智能
+  - DOMAIN,console.groq.com,🤖 人工智能
+
+  # 4. 流媒体与游戏分流
+  - RULE-SET,Apple,🍎 苹果服务
+  - RULE-SET,BiliBili,📺 哔哩哔哩
+  - RULE-SET,GlobalMedia,🌍 国际媒体
+  - RULE-SET,SteamCN,🎯 国内直连
+  - RULE-SET,Steam,🎮 Steam
+
+  # 5. 全球加速
+  - RULE-SET,Global,🚀 全球加速
+
+  # 6. 国内直连
+  - RULE-SET,Direct,🎯 国内直连
+  - RULE-SET,ChinaMax,🎯 国内直连
+  - GEOIP,CN,🎯 国内直连
+
+  # 7. 兜底规则
+  - MATCH,🐟 漏网之鱼
